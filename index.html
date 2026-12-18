@@ -704,7 +704,7 @@ function renderMap(){
   NODE_POS.forEach((p,i)=>{
     const el=document.createElement('div');
     el.className='node '+(state.done[i]?'done':'')+(i===state.current?'current':'');
-    el.style.left=p.x+'px'; el.style.top=p.y+'px';
+    el.style.left=(p.x/720*100)+'%'; el.style.top=(p.y/460*100)+'%';
     var dayCount=data[i].cards.length;
     el.innerHTML='<span>'+data[i].name.slice(0,3)+'</span><div class="lab">'+data[i].name+'</div><div class="cnt">'+(dayCount>1?dayCount+' дня':'')+'</div>';
     el.onclick=()=>{ state.current=i; renderMap(); };
