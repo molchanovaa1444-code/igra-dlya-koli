@@ -809,9 +809,30 @@ let musicOn=false;
 function toggleMusic(){
   const bgm=$('bgm');
   if(!bgm.src){ bgm.src=AUDIO_B64; }
-  if(musicOn){ bgm.pause(); musicOn=false; }else{ bgm.volume=0.5; bgm.play().catch(()=>{}); musicOn=true; }
-  document.querySelectorAll('.music').forEach(b=>b.classList.toggle('on',musicOn));
+  if(musicOn){ bgm.pause(); musicOn=false; }
+  else{
+    bgm.volume=0.5;
+    try{
+      const p=bgm.play();
+      if(p&&p.then){ p.catch(()=>{ markBtn(musicOn); document.addEventListener('click',onceResume,{once:true}); }); }
+    }catch(e){ document.addEventListener('click',onceResume,{once:true}); }
+    musicOn=true;
+  }
+  markBtn(musicOn);
 }
+function markBtn(on){ document.querySelectorAll('.music').forEach(b=>b.classList.toggle('on',on)); }
+function onceResume(){
+  const bgm=$('bgm');
+  if(bgm.paused){ bgm.volume=0.5; bgm.play().catch(()=>{}); musicOn=true; markBtn(true); }
+}
+(function preloadAudio(){
+  try{
+    const bgm=$('bgm');
+    if(!bgm.src){ bgm.src=AUDIO_B64; }
+    bgm.preload='auto';
+    bgm.load();
+  }catch(e){}
+})();
 
 // инициализация: проверки неиспользуемых
 init();
